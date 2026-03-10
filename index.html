@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест на эмоциональное выгорание</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --c1: #831F82;
+            --c2: #C7017F;
+            --c3: #E30613;
+            --c4: #92278F;
+            --dark: #0a0008;
+            --glass: rgba(255,255,255,0.05);
+            --glass-border: rgba(255,255,255,0.12);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh;
+            background: var(--dark);
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* ── Animated background ── */
+        .bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background: radial-gradient(ellipse 80% 60% at 20% 30%, rgba(131,31,130,0.45) 0%, transparent 60%),
+                        radial-gradient(ellipse 60% 50% at 80% 70%, rgba(199,1,127,0.35) 0%, transparent 55%),
+                        radial-gradient(ellipse 50% 40% at 50% 10%, rgba(227,6,19,0.25) 0%, transparent 50%),
+                        var(--dark);
+        }
+
+        .bg::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Ccircle cx='30' cy='30' r='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        /* ── Floating orbs ── */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.15;
+            animation: float 20s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .orb-1 { width: 400px; height: 400px; background: var(--c1); top: -100px; left: -100px; animation-delay: 0s; }
+        .orb-2 { width: 300px; height: 300px; background: var(--c2); bottom: 10%; right: -50px; animation-delay: -7s; }
+        .orb-3 { width: 250px; height: 250px; background: var(--c3); top: 50%; left: 60%; animation-delay: -14s; }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -30px) scale(1.05); }
+            66% { transform: translate(-20px, 20px) scale(0.95); }
+        }
+
+        /* ── Container ── */
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 40px 20px 80px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ── Progress bar ── */
+        .progress-wrap {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: rgba(255,255,255,0.1);
+            z-index: 100;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3));
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        /* ── Header ── */
+        .header {
+            text-align: center;
+            padding: 60px 40px 50px;
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            backdrop-filter: blur(20px);
+        }
+
+        .header-inner { position: relative; }
+
+        .header-badge {
+            display: inline-block;
+            font-size: 0.7em;
+            font-weight: 600;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 20px;
+            padding: 6px 16px;
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 100px;
+        }
+
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.2em, 6vw, 3.8em);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #fff 0%, #ffb3e6 40%, var(--c3) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            font-size: 1em;
+            font-weight: 300;
+            opacity: 0.7;
+            letter-spacing: 0.02em;
+            line-height: 1.6;
+        }
+
+        /* ── Scale legend ── */
+        .scale-info {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 28px 32px;
+            margin-bottom: 40px;
+            backdrop-filter: blur(20px);
+        }
+
+        .scale-info h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1em;
+            color: rgba(255,255,255,0.6);
+            font-weight: 400;
+            font-style: italic;
+            margin-bottom: 16px;
+            letter-spacing: 0.05em;
+        }
+
+        .scale-grid {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .scale-item {
+            flex: 1;
+            min-width: 120px;
+            padding: 10px 14px;
+            background: rgba(255,255,255,0.04);
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.08);
+            font-size: 0.82em;
+            line-height: 1.4;
+        }
+
+        .scale-item strong {
+            display: block;
+            font-size: 1.4em;
+            background: linear-gradient(135deg, var(--c2), var(--c3));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 2px;
+        }
+
+        /* ── Block ── */
+        .block {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 36px 32px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(20px);
+            transition: transform 0.3s ease;
+        }
+
+        .block:hover { transform: translateY(-2px); }
+
+        .block-title {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 32px;
+        }
+
+        .block-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            flex-shrink: 0;
+        }
+
+        .block-a .block-icon { background: linear-gradient(135deg, #831F82, #C7017F); }
+        .block-b .block-icon { background: linear-gradient(135deg, #C7017F, #E30613); }
+        .block-c .block-icon { background: linear-gradient(135deg, #E30613, #831F82); }
+
+        .block-title-text h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25em;
+            font-weight: 700;
+        }
+
+        .block-title-text span {
+            font-size: 0.75em;
+            font-weight: 300;
+            opacity: 0.5;
+            letter-spacing: 0.05em;
+        }
+
+        /* ── Question ── */
+        .question {
+            padding: 22px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            opacity: 0;
+            transform: translateY(16px);
+            animation: fadeUp 0.5s ease forwards;
+        }
+
+        .question:last-child { border-bottom: none; }
+
+        @keyframes fadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-num {
+            font-size: 0.7em;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.35);
+            margin-bottom: 8px;
+        }
+
+        .question-text {
+            font-size: 0.97em;
+            font-weight: 400;
+            line-height: 1.65;
+            margin-bottom: 18px;
+            opacity: 0.9;
+        }
+
+        /* ── Rating scale ── */
+        .rating-scale {
+            display: flex;
+            gap: 8px;
+        }
+
+        .rating-option { flex: 1; }
+
+        .rating-option input[type="radio"] { display: none; }
+
+        .rating-option label {
+            display: block;
+            padding: 14px 6px 10px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            user-select: none;
+        }
+
+        .rating-option label:hover {
+            background: rgba(199,1,127,0.2);
+            border-color: rgba(199,1,127,0.5);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(199,1,127,0.25);
+        }
+
+        .rating-option input:checked + label {
+            background: linear-gradient(135deg, rgba(131,31,130,0.6), rgba(227,6,19,0.6));
+            border-color: rgba(227,6,19,0.7);
+            box-shadow: 0 8px 28px rgba(227,6,19,0.4);
+            transform: translateY(-4px);
+        }
+
+        .rating-value {
+            display: block;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4em;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .rating-text {
+            display: block;
+            font-size: 0.62em;
+            font-weight: 500;
+            letter-spacing: 0.03em;
+            opacity: 0.6;
+            line-height: 1.3;
+        }
+
+        /* ── Submit ── */
+        .submit-wrap {
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        .submit-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 20px 56px;
+            background: linear-gradient(135deg, var(--c1), var(--c2), var(--c3));
+            border: none;
+            border-radius: 100px;
+            color: white;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1em;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 12px 40px rgba(199,1,127,0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--c3), var(--c2), var(--c1));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .submit-btn:hover::before { opacity: 1; }
+        .submit-btn:hover { transform: translateY(-4px); box-shadow: 0 20px 50px rgba(199,1,127,0.55); }
+        .submit-btn span, .submit-btn svg { position: relative; z-index: 1; }
+
+        /* ── Unanswered warning ── */
+        .warning {
+            display: none;
+            text-align: center;
+            color: #ff8080;
+            font-size: 0.9em;
+            margin-top: 16px;
+            animation: shake 0.4s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        /* ── Results ── */
+        .results {
+            display: none;
+            margin-top: 60px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            padding: 56px 48px;
+            text-align: center;
+            backdrop-filter: blur(30px);
+            animation: scaleIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.92) translateY(30px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .results.green  { border-color: rgba(74, 222, 128, 0.4); }
+        .results.yellow { border-color: rgba(250, 204, 21, 0.4); }
+        .results.orange { border-color: rgba(251, 146, 60, 0.4); }
+        .results.red    { border-color: rgba(239, 68, 68, 0.5); }
+
+        .result-zone {
+            display: inline-block;
+            font-size: 0.72em;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            padding: 6px 18px;
+            border-radius: 100px;
+            margin-bottom: 24px;
+        }
+
+        .results.green  .result-zone { background: rgba(74,222,128,0.15); color: #4ade80; border: 1px solid rgba(74,222,128,0.3); }
+        .results.yellow .result-zone { background: rgba(250,204,21,0.15); color: #facc15; border: 1px solid rgba(250,204,21,0.3); }
+        .results.orange .result-zone { background: rgba(251,146,60,0.15); color: #fb923c; border: 1px solid rgba(251,146,60,0.3); }
+        .results.red    .result-zone { background: rgba(239,68,68,0.15);  color: #ef4444; border: 1px solid rgba(239,68,68,0.3); }
+
+        .result-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.6em, 4vw, 2.5em);
+            font-weight: 900;
+            line-height: 1.2;
+            margin-bottom: 20px;
+        }
+
+        .result-score {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3em, 10vw, 5.5em);
+            font-weight: 900;
+            line-height: 1;
+            margin: 24px 0;
+            background: linear-gradient(135deg, #fff 0%, #ffb3e6 50%, var(--c3) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .result-score-label {
+            font-size: 0.8em;
+            font-weight: 300;
+            opacity: 0.45;
+            margin-top: -16px;
+            margin-bottom: 28px;
+            letter-spacing: 0.05em;
+        }
+
+        /* Score bar */
+        .score-bar-wrap {
+            max-width: 480px;
+            margin: 0 auto 36px;
+        }
+
+        .score-bar-track {
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 100px;
+            overflow: hidden;
+        }
+
+        .score-bar-fill {
+            height: 100%;
+            border-radius: 100px;
+            width: 0%;
+            transition: width 1.2s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .results.green  .score-bar-fill { background: #4ade80; }
+        .results.yellow .score-bar-fill { background: #facc15; }
+        .results.orange .score-bar-fill { background: #fb923c; }
+        .results.red    .score-bar-fill { background: #ef4444; }
+
+        .result-text {
+            font-size: 1em;
+            font-weight: 300;
+            line-height: 1.75;
+            opacity: 0.8;
+            max-width: 580px;
+            margin: 0 auto 32px;
+        }
+
+        /* Sub-scores */
+        .sub-scores {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 32px 0 36px;
+        }
+
+        .sub-score {
+            flex: 1;
+            min-width: 130px;
+            padding: 18px 16px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+        }
+
+        .sub-score-val {
+            font-family: 'Playfair Display', serif;
+            font-size: 2em;
+            font-weight: 700;
+        }
+
+        .sub-score-label {
+            font-size: 0.72em;
+            font-weight: 500;
+            opacity: 0.45;
+            letter-spacing: 0.04em;
+            margin-top: 4px;
+            line-height: 1.4;
+        }
+
+        .disclaimer {
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            font-size: 0.78em;
+            font-weight: 300;
+            color: rgba(255,255,255,0.4);
+            line-height: 1.6;
+            font-style: italic;
+            max-width: 520px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .restart-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 32px;
+            padding: 12px 28px;
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 100px;
+            color: rgba(255,255,255,0.6);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.82em;
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .restart-btn:hover {
+            background: rgba(255,255,255,0.08);
+            border-color: rgba(255,255,255,0.35);
+            color: #fff;
+        }
+
+        /* ── Unanswered highlight ── */
+        .question.unanswered .question-text {
+            color: #ff8080;
+        }
+
+        .question.unanswered {
+            border-left: 3px solid rgba(255,80,80,0.5);
+            padding-left: 14px;
+            margin-left: -14px;
+        }
+
+        /* ── Mobile ── */
+        @media (max-width: 600px) {
+            .block { padding: 24px 18px; }
+            .header { padding: 40px 24px 36px; }
+            .results { padding: 40px 24px; }
+            .rating-value { font-size: 1.15em; }
+            .rating-text { display: none; }
+            .scale-grid { flex-direction: column; }
+            .sub-scores { flex-direction: column; }
+            .submit-btn { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<div class="progress-wrap">
+    <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<div class="container">
+    <header class="header">
+        <div class="header-inner">
+            <div class="header-badge">Психологическая диагностика</div>
+            <h1>Тест на эмоциональное выгорание</h1>
+            <p>15 вопросов по трём ключевым шкалам помогут оценить<br>уровень эмоционального истощения прямо сейчас</p>
+        </div>
+    </header>
+
+    <div class="scale-info">
+        <h3>Шкала оценки</h3>
+        <div class="scale-grid">
+            <div class="scale-item"><strong>0</strong>Никогда</div>
+            <div class="scale-item"><strong>1</strong>Редко<br><span style="opacity:.5;font-size:.9em">пару раз в месяц</span></div>
+            <div class="scale-item"><strong>2</strong>Иногда<br><span style="opacity:.5;font-size:.9em">раз в неделю</span></div>
+            <div class="scale-item"><strong>3</strong>Часто<br><span style="opacity:.5;font-size:.9em">почти каждый день</span></div>
+            <div class="scale-item"><strong>4</strong>Постоянно<br><span style="opacity:.5;font-size:.9em">обычное состояние</span></div>
+        </div>
+    </div>
+
+    <form id="burnoutTest" novalidate>
+
+        <!-- BLOCK A -->
+        <div class="block block-a">
+            <div class="block-title">
+                <div class="block-icon">🔥</div>
+                <div class="block-title-text">
+                    <h2>Блок А — Эмоциональное истощение</h2>
+                    <span>Вопросы 1–5</span>
+                </div>
+            </div>
+
+            <div class="question" style="animation-delay:.05s">
+                <div class="question-num">Вопрос 1</div>
+                <div class="question-text">Просыпаясь утром, я уже чувствую усталость от мыслей о предстоящем дне.</div>
+                <div class="rating-scale">
+                    <div class="rating-option"><input type="radio" name="q1" id="q1-0" value="0"><label for="q1-0"><span class="rating-value">0</span><span class="rating-text">Никогда</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q1" id="q1-1" value="1"><label for="q1-1"><span class="rating-value">1</span><span class="rating-text">Редко</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q1" id="q1-2" value="2"><label for="q1-2"><span class="rating-value">2</span><span class="rating-text">Иногда</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q1" id="q1-3" value="3"><label for="q1-3"><span class="rating-value">3</span><span class="rating-text">Часто</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q1" id="q1-4" value="4"><label for="q1-4"><span class="rating-value">4</span><span class="rating-text">Постоянно</span></label></div>
+                </div>
+            </div>
+
+            <div class="question" style="animation-delay:.1s">
+                <div class="question-num">Вопрос 2</div>
+                <div class="question-text">К концу рабочего дня я чувствую себя «выжатым лимоном».</div>
+                <div class="rating-scale">
+                    <div class="rating-option"><input type="radio" name="q2" id="q2-0" value="0"><label for="q2-0"><span class="rating-value">0</span><span class="rating-text">Никогда</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q2" id="q2-1" value="1"><label for="q2-1"><span class="rating-value">1</span><span class="rating-text">Редко</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q2" id="q2-2" value="2"><label for="q2-2"><span class="rating-value">2</span><span class="rating-text">Иногда</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q2" id="q2-3" value="3"><label for="q2-3"><span class="rating-value">3</span><span class="rating-text">Часто</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q2" id="q2-4" value="4"><label for="q2-4"><span class="rating-value">4</span><span class="rating-text">Постоянно</span></label></div>
+                </div>
+            </div>
+
+            <div class="question" style="animation-delay:.15s">
+                <div class="question-num">Вопрос 3</div>
+                <div class="question-text">Мне трудно восстановить силы даже после выходных или отпуска.</div>
+                <div class="rating-scale">
+                    <div class="rating-option"><input type="radio" name="q3" id="q3-0" value="0"><label for="q3-0"><span class="rating-value">0</span><span class="rating-text">Никогда</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q3" id="q3-1" value="1"><label for="q3-1"><span class="rating-value">1</span><span class="rating-text">Редко</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q3" id="q3-2" value="2"><label for="q3-2"><span class="rating-value">2</span><span class="rating-text">Иногда</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q3" id="q3-3" value="3"><label for="q3-3"><span class="rating-value">3</span><span class="rating-text">Часто</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q3" id="q3-4" value="4"><label for="q3-4"><span class="rating-value">4</span><span class="rating-text">Постоянно</span></label></div>
+                </div>
+            </div>
+
+            <div class="question" style="animation-delay:.2s">
+                <div class="question-num">Вопрос 4</div>
+                <div class="question-text">Меня раздражают мелочи, на которые раньше я не обращал внимания.</div>
+                <div class="rating-scale">
+                    <div class="rating-option"><input type="radio" name="q4" id="q4-0" value="0"><label for="q4-0"><span class="rating-value">0</span><span class="rating-text">Никогда</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q4" id="q4-1" value="1"><label for="q4-1"><span class="rating-value">1</span><span class="rating-text">Редко</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q4" id="q4-2" value="2"><label for="q4-2"><span class="rating-value">2</span><span class="rating-text">Иногда</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q4" id="q4-3" value="3"><label for="q4-3"><span class="rating-value">3</span><span class="rating-text">Часто</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q4" id="q4-4" value="4"><label for="q4-4"><span class="rating-value">4</span><span class="rating-text">Постоянно</span></label></div>
+                </div>
+            </div>
+
+            <div class="question" style="animation-delay:.25s">
+                <div class="question-num">Вопрос 5</div>
+                <div class="question-text">Я чувствую, что «запас прочности» иссяк, и я живу на нервном напряжении.</div>
+                <div class="rating-scale">
+                    <div class="rating-option"><input type="radio" name="q5" id="q5-0" value="0"><label for="q5-0"><span class="rating-value">0</span><span class="rating-text">Никогда</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q5" id="q5-1" value="1"><label for="q5-1"><span class="rating-value">1</span><span class="rating-text">Редко</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q5" id="q5-2" value="2"><label for="q5-2"><span class="rating-value">2</span><span class="rating-text">Иногда</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q5" id="q5-3" value="3"><label for="q5-3"><span class="rating-value">3</span><span class="rating-text">Часто</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q5" id="q5-4" value="4"><label for="q5-4"><span class="rating-value">4</span><span class="rating-text">Постоянно</span></label></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BLOCK B -->
+        <div class="block block-b">
+            <div class="block-title">
+                <div class="block-icon">🧊</div>
+                <div class="block-title-text">
+                    <h2>Блок Б — Цинизм и отстранённость</h2>
+                    <span>Вопросы 6–10</span>
+                </div>
+            </div>
+
+            <div class="question" style="animation-delay:.3s">
+                <div class="question-num">Вопрос 6</div>
+                <div class="question-text">Я стал равнодушен к тому, что раньше меня увлекало или трогало.</div>
+                <div class="rating-scale">
+                    <div class="rating-option"><input type="radio" name="q6" id="q6-0" value="0"><label for="q6-0"><span class="rating-value">0</span><span class="rating-text">Никогда</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q6" id="q6-1" value="1"><label for="q6-1"><span class="rating-value">1</span><span class="rating-text">Редко</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q6" id="q6-2" value="2"><label for="q6-2"><span class="rating-value">2</span><span class="rating-text">Иногда</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q6" id="q6-3" value="3"><label for="q6-3"><span class="rating-value">3</span><span class="rating-text">Часто</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q6" id="q6-4" value="4"><label for="q6-4"><span class="rating-value">4</span><span class="rating-text">Постоянно</span></label></div>
+                </div>
+            </div>
+
+            <div class="question" style="animation-delay:.35s">
+                <div class="question-num">Вопрос 7</div>
+                <div class="question-text">Я ловлю себя на мысли, что выполняю дела механически, «на автомате».</div>
+                <div class="rating-scale">
+                    <div class="rating-option"><input type="radio" name="q7" id="q7-0" value="0"><label for="q7-0"><span class="rating-value">0</span><span class="rating-text">Никогда</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q7" id="q7-1" value="1"><label for="q7-1"><span class="rating-value">1</span><span class="rating-text">Редко</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q7" id="q7-2" value="2"><label for="q7-2"><span class="rating-value">2</span><span class="rating-text">Иногда</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q7" id="q7-3" value="3"><label for="q7-3"><span class="rating-value">3</span><span class="rating-text">Часто</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q7" id="q7-4" value="4"><label for="q7-4"><span class="rating-value">4</span><span class="rating-text">Постоянно</span></label></div>
+                </div>
+            </div>
+
+            <div class="question" style="animation-delay:.4s">
+                <div class="question-num">Вопрос 8</div>
+                <div class="question-text">Меня раздражают клиенты, коллеги или близкие люди.</div>
+                <div class="rating-scale">
+                    <div class="rating-option"><input type="radio" name="q8" id="q8-0" value="0"><label for="q8-0"><span class="rating-value">0</span><span class="rating-text">Никогда</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q8" id="q8-1" value="1"><label for="q8-1"><span class="rating-value">1</span><span class="rating-text">Редко</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q8" id="q8-2" value="2"><label for="q8-2"><span class="rating-value">2</span><span class="rating-text">Иногда</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q8" id="q8-3" value="3"><label for="q8-3"><span class="rating-value">3</span><span class="rating-text">Часто</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q8" id="q8-4" value="4"><label for="q8-4"><span class="rating-value">4</span><span class="rating-text">Постоянно</span></label></div>
+                </div>
+            </div>
+
+            <div class="question" style="animation-delay:.45s">
+                <div class="question-num">Вопрос 9</div>
+                <div class="question-text">Я стараюсь дистанцироваться от людей, даже если они не сделали мне ничего плохого.</div>
+                <div class="rating-scale">
+                    <div class="rating-option"><input type="radio" name="q9" id="q9-0" value="0"><label for="q9-0"><span class="rating-value">0</span><span class="rating-text">Никогда</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q9" id="q9-1" value="1"><label for="q9-1"><span class="rating-value">1</span><span class="rating-text">Редко</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q9" id="q9-2" value="2"><label for="q9-2"><span class="rating-value">2</span><span class="rating-text">Иногда</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q9" id="q9-3" value="3"><label for="q9-3"><span class="rating-value">3</span><span class="rating-text">Часто</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q9" id="q9-4" value="4"><label for="q9-4"><span class="rating-value">4</span><span class="rating-text">Постоянно</span></label></div>
+                </div>
+            </div>
+
+            <div class="question" style="animation-delay:.5s">
+                <div class="question-num">Вопрос 10</div>
+                <div class="question-text">Я чувствую, что работа (или обязанности) — это бессмысленная рутина.</div>
+                <div class="rating-scale">
+                    <div class="rating-option"><input type="radio" name="q10" id="q10-0" value="0"><label for="q10-0"><span class="rating-value">0</span><span class="rating-text">Никогда</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q10" id="q10-1" value="1"><label for="q10-1"><span class="rating-value">1</span><span class="rating-text">Редко</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q10" id="q10-2" value="2"><label for="q10-2"><span class="rating-value">2</span><span class="rating-text">Иногда</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q10" id="q10-3" value="3"><label for="q10-3"><span class="rating-value">3</span><span class="rating-text">Часто</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q10" id="q10-4" value="4"><label for="q10-4"><span class="rating-value">4</span><span class="rating-text">Постоянно</span></label></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BLOCK C -->
+        <div class="block block-c">
+            <div class="block-title">
+                <div class="block-icon">🪞</div>
+                <div class="block-title-text">
+                    <h2>Блок В — Ощущение неэффективности</h2>
+                    <span>Вопросы 11–15</span>
+                </div>
+            </div>
+
+            <div class="question" style="animation-delay:.55s">
+                <div class="question-num">Вопрос 11</div>
+                <div class="question-text">Мне кажется, что я справляюсь с делами хуже, чем раньше.</div>
+                <div class="rating-scale">
+                    <div class="rating-option"><input type="radio" name="q11" id="q11-0" value="0"><label for="q11-0"><span class="rating-value">0</span><span class="rating-text">Никогда</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q11" id="q11-1" value="1"><label for="q11-1"><span class="rating-value">1</span><span class="rating-text">Редко</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q11" id="q11-2" value="2"><label for="q11-2"><span class="rating-value">2</span><span class="rating-text">Иногда</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q11" id="q11-3" value="3"><label for="q11-3"><span class="rating-value">3</span><span class="rating-text">Часто</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q11" id="q11-4" value="4"><label for="q11-4"><span class="rating-value">4</span><span class="rating-text">Постоянно</span></label></div>
+                </div>
+            </div>
+
+            <div class="question" style="animation-delay:.6s">
+                <div class="question-num">Вопрос 12</div>
+                <div class="question-text">Я чувствую, что меня не ценят (на работе, в семье, в кругу друзей).</div>
+                <div class="rating-scale">
+                    <div class="rating-option"><input type="radio" name="q12" id="q12-0" value="0"><label for="q12-0"><span class="rating-value">0</span><span class="rating-text">Никогда</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q12" id="q12-1" value="1"><label for="q12-1"><span class="rating-value">1</span><span class="rating-text">Редко</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q12" id="q12-2" value="2"><label for="q12-2"><span class="rating-value">2</span><span class="rating-text">Иногда</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q12" id="q12-3" value="3"><label for="q12-3"><span class="rating-value">3</span><span class="rating-text">Часто</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q12" id="q12-4" value="4"><label for="q12-4"><span class="rating-value">4</span><span class="rating-text">Постоянно</span></label></div>
+                </div>
+            </div>
+
+            <div class="question" style="animation-delay:.65s">
+                <div class="question-num">Вопрос 13</div>
+                <div class="question-text">Мне трудно собраться и сконцентрироваться на задачах.</div>
+                <div class="rating-scale">
+                    <div class="rating-option"><input type="radio" name="q13" id="q13-0" value="0"><label for="q13-0"><span class="rating-value">0</span><span class="rating-text">Никогда</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q13" id="q13-1" value="1"><label for="q13-1"><span class="rating-value">1</span><span class="rating-text">Редко</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q13" id="q13-2" value="2"><label for="q13-2"><span class="rating-value">2</span><span class="rating-text">Иногда</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q13" id="q13-3" value="3"><label for="q13-3"><span class="rating-value">3</span><span class="rating-text">Часто</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q13" id="q13-4" value="4"><label for="q13-4"><span class="rating-value">4</span><span class="rating-text">Постоянно</span></label></div>
+                </div>
+            </div>
+
+            <div class="question" style="animation-delay:.7s">
+                <div class="question-num">Вопрос 14</div>
+                <div class="question-text">Я чувствую разочарование в себе или в результатах своего труда.</div>
+                <div class="rating-scale">
+                    <div class="rating-option"><input type="radio" name="q14" id="q14-0" value="0"><label for="q14-0"><span class="rating-value">0</span><span class="rating-text">Никогда</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q14" id="q14-1" value="1"><label for="q14-1"><span class="rating-value">1</span><span class="rating-text">Редко</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q14" id="q14-2" value="2"><label for="q14-2"><span class="rating-value">2</span><span class="rating-text">Иногда</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q14" id="q14-3" value="3"><label for="q14-3"><span class="rating-value">3</span><span class="rating-text">Часто</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q14" id="q14-4" value="4"><label for="q14-4"><span class="rating-value">4</span><span class="rating-text">Постоянно</span></label></div>
+                </div>
+            </div>
+
+            <div class="question" style="animation-delay:.75s">
+                <div class="question-num">Вопрос 15</div>
+                <div class="question-text">Мне кажется, что всё, что я делаю, не имеет смысла.</div>
+                <div class="rating-scale">
+                    <div class="rating-option"><input type="radio" name="q15" id="q15-0" value="0"><label for="q15-0"><span class="rating-value">0</span><span class="rating-text">Никогда</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q15" id="q15-1" value="1"><label for="q15-1"><span class="rating-value">1</span><span class="rating-text">Редко</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q15" id="q15-2" value="2"><label for="q15-2"><span class="rating-value">2</span><span class="rating-text">Иногда</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q15" id="q15-3" value="3"><label for="q15-3"><span class="rating-value">3</span><span class="rating-text">Часто</span></label></div>
+                    <div class="rating-option"><input type="radio" name="q15" id="q15-4" value="4"><label for="q15-4"><span class="rating-value">4</span><span class="rating-text">Постоянно</span></label></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="submit-wrap">
+            <button type="submit" class="submit-btn">
+                <span>Узнать результат</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+            <div class="warning" id="warning">⚠ Пожалуйста, ответьте на все вопросы</div>
+        </div>
+    </form>
+
+    <!-- RESULTS -->
+    <div id="results" class="results">
+        <div class="result-zone" id="resultZone"></div>
+        <div class="result-title" id="resultTitle"></div>
+        <div class="result-score" id="resultScore"></div>
+        <div class="result-score-label">из 60 возможных баллов</div>
+
+        <div class="score-bar-wrap">
+            <div class="score-bar-track">
+                <div class="score-bar-fill" id="scoreBar"></div>
+            </div>
+        </div>
+
+        <div class="sub-scores">
+            <div class="sub-score">
+                <div class="sub-score-val" id="scoreA">—</div>
+                <div class="sub-score-label">Эмоциональное<br>истощение</div>
+            </div>
+            <div class="sub-score">
+                <div class="sub-score-val" id="scoreB">—</div>
+                <div class="sub-score-label">Цинизм и<br>отстранённость</div>
+            </div>
+            <div class="sub-score">
+                <div class="sub-score-val" id="scoreC">—</div>
+                <div class="sub-score-label">Ощущение<br>неэффективности</div>
+            </div>
+        </div>
+
+        <div class="result-text" id="resultText"></div>
+
+        <div class="disclaimer">
+            Представленный тест — один из инструментов диагностики эмоционального выгорания. Для точной оценки состояния рекомендуется использовать несколько методик и проконсультироваться со специалистом.
+        </div>
+
+        <button class="restart-btn" onclick="restartTest()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            Пройти заново
+        </button>
+    </div>
+</div>
+
+<script>
+    // Progress bar
+    document.querySelectorAll('input[type="radio"]').forEach(r => r.addEventListener('change', updateProgress));
+
+    function updateProgress() {
+        let answered = 0;
+        for (let i = 1; i <= 15; i++) {
+            if (document.querySelector(`input[name="q${i}"]:checked`)) answered++;
+        }
+        document.getElementById('progressBar').style.width = (answered / 15 * 100) + '%';
+    }
+
+    document.getElementById('burnoutTest').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        let missing = [];
+        for (let i = 1; i <= 15; i++) {
+            if (!document.querySelector(`input[name="q${i}"]:checked`)) missing.push(i);
+        }
+
+        if (missing.length > 0) {
+            // Highlight unanswered
+            document.querySelectorAll('.question').forEach(q => q.classList.remove('unanswered'));
+            missing.forEach(i => {
+                const q = document.querySelector(`input[name="q${i}"]`).closest('.question');
+                q.classList.add('unanswered');
+                if (i === missing[0]) q.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+            const w = document.getElementById('warning');
+            w.style.display = 'block';
+            w.style.animation = 'none';
+            setTimeout(() => w.style.animation = 'shake 0.4s ease', 10);
+            return;
+        }
+
+        document.getElementById('warning').style.display = 'none';
+        document.querySelectorAll('.question').forEach(q => q.classList.remove('unanswered'));
+
+        let total = 0, a = 0, b = 0, c = 0;
+        for (let i = 1; i <= 15; i++) {
+            const v = parseInt(document.querySelector(`input[name="q${i}"]:checked`).value);
+            total += v;
+            if (i <= 5)       a += v;
+            else if (i <= 10) b += v;
+            else              c += v;
+        }
+
+        showResults(total, a, b, c);
+    });
+
+    function showResults(score, a, b, c) {
+        const el = id => document.getElementById(id);
+        const res = document.getElementById('results');
+
+        res.className = 'results';
+
+        let zone, title, text;
+
+        if (score <= 20) {
+            res.classList.add('green');
+            zone = '🟢 Зелёная зона';
+            title = 'Низкий уровень риска';
+            text = 'У вас может быть обычная усталость или лёгкий стресс, который проходит после отдыха. Вы в порядке — но не забывайте про профилактику: регулярный отдых, смена деятельности и забота о себе помогут сохранить этот баланс.';
+        } else if (score <= 35) {
+            res.classList.add('yellow');
+            zone = '🟡 Жёлтая зона';
+            title = 'Начальная стадия / Риск';
+            text = 'У вас наблюдаются признаки выгорания. Вы работаете на износ и близки к истощению. Стоит задуматься об отпуске, снижении нагрузки и поиске источников энергии вне работы. Это звонок, который нельзя игнорировать.';
+        } else if (score <= 50) {
+            res.classList.add('orange');
+            zone = '🟠 Оранжевая зона';
+            title = 'Выгорание в разгаре';
+            text = 'Высокая степень выгорания. Вероятно, вы ощущаете апатию, раздражительность и потерю смысла. Самостоятельно справиться уже трудно. Настоятельно рекомендуется консультация психолога или психотерапевта.';
+        } else {
+            res.classList.add('red');
+            zone = '🔴 Красная зона';
+            title = 'Критическое состояние';
+            text = 'Это глубокая стадия выгорания, граничащая с депрессией. Ваш организм работает на пределе. Вам необходима помощь специалиста и, возможно, медикаментозная поддержка. Отдых в таком состоянии уже не помогает — необходимо лечение.';
+        }
+
+        el('resultZone').textContent  = zone;
+        el('resultTitle').textContent = title;
+        el('resultScore').textContent = score;
+        el('resultText').textContent  = text;
+        el('scoreA').textContent = a + ' / 20';
+        el('scoreB').textContent = b + ' / 20';
+        el('scoreC').textContent = c + ' / 20';
+
+        res.style.display = 'block';
+        res.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        setTimeout(() => {
+            el('scoreBar').style.width = (score / 60 * 100) + '%';
+        }, 300);
+    }
+
+    function restartTest() {
+        document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+        document.querySelectorAll('.question').forEach(q => q.classList.remove('unanswered'));
+        document.getElementById('results').style.display = 'none';
+        document.getElementById('progressBar').style.width = '0%';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+</script>
+</body>
+</html>
